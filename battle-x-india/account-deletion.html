@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Deletion — BATTLE X INDIA</title>
+  <style>
+    body { font-family:'Segoe UI',system-ui,sans-serif; background:#0a0e14; color:#f1f5f9; line-height:1.7; margin:0; }
+    .tricolor { height:4px; background:linear-gradient(90deg,#ff8c1a 33%,#f1f5f9 33% 66%,#16a34a 66%); }
+    .wrap { max-width:860px; margin:0 auto; padding:32px 20px; }
+    h1 { color:#ff8c1a; font-size:28px; margin-bottom:6px; }
+    h2 { color:#f5b942; font-size:18px; margin:24px 0 8px; }
+    p, li { color:#cbd5e1; font-size:15px; margin-bottom:10px; }
+    ul { padding-left:22px; }
+    a { color:#ff8c1a; }
+    .box { background:#131a24; border:1px solid #2a3648; border-radius:10px; padding:16px; margin:16px 0; }
+  </style>
+</head>
+<body>
+  <div class="tricolor"></div>
+  <div class="wrap">
+    <p><a href="./index.html">&larr; Back to Legal Hub</a></p>
+    <h1>Account &amp; Data Deletion</h1>
+    <p><strong>BATTLE X INDIA</strong> (<code>com.puneet.battlexindia</code>) &bull; Developed by <strong>Puneet</strong></p>
+
+    <div class="box">
+      <h2>Option 1: In-App Deletion (Immediate)</h2>
+      <p>Online players can call/trigger <strong>Settings &rarr; Account &rarr; Delete Account</strong> (backend endpoint: <code>DELETE /api/v1/account/me</code>).</p>
+    </div>
+
+    <div class="box">
+      <h2>Option 2: Email Deletion Request</h2>
+      <p>Email <strong>Ghaintyaar5@gmail.com</strong> from your registered account email with subject: <code>Account Deletion Request — [Your Player ID]</code>. Requests are processed within 7 business days after ownership verification.</p>
+    </div>
+
+    <h2>What Gets Deleted vs. Retained</h2>
+    <ul>
+      <li><strong>Deleted / Anonymized Immediately:</strong> Email address, password hash, username (replaced with <code>Deleted_BXI-...</code>), avatar, and login access.</li>
+      <li><strong>Retained (Anonymized Only):</strong> Financial transaction ledger records strictly as required for Indian tax, fraud prevention, and accounting compliance.</li>
+    </ul>
+  </div>
+</body>
+</html>

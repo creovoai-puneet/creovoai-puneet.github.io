@@ -1,0 +1,102 @@
+name: Daily Live Sites & Apps Health Check
+
+on:
+  schedule:
+    # Runs daily at 10:00 AM IST (04:30 UTC)
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health-check:
+    name: Check all websites, APIs & Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check all live URLs & byte sizes
+        id: checks
+        run: |
+          set -u
+          FAILED=0
+          REPORT=""
+
+          check_url() {
+            local name="$1"
+            local url="$2"
+            local min_bytes="$3"
+            local retries="$4"
+            local code="000"
+            local size="0"
+            local ok=0
+
+            for attempt in $(seq 1 "$retries"); do
+              out=$(curl -sS -L -m 40 -o /tmp/body -w "%{http_code}:%{size_download}" "${url}?hc=$(date +%s)" 2>/dev/null || echo "000:0")
+              code="${out%%:*}"
+              size="${out##*:}"
+              if [ "$code" = "200" ] && [ "$size" -ge "$min_bytes" ]; then
+                ok=1
+                break
+              fi
+              sleep 5
+            done
+
+            if [ "$ok" -eq 1 ]; then
+              echo "✅ $name — HTTP $code (${size} bytes)"
+              REPORT="${REPORT}| $name | [Open]($url) | HTTP $code | ${size} B | ✅ OK |\n"
+            else
+              echo "❌ $name — HTTP $code (${size} bytes, expected >= ${min_bytes})"
+              REPORT="${REPORT}| $name | [Open]($url) | HTTP $code | ${size} B | ❌ FAIL |\n"
+              FAILED=1
+            fi
+          }
+
+          check_url "Master Hub" "https://creovoai-puneet.github.io/" 5000 2
+          check_url "DarkPlus AI" "https://creovoai-puneet.github.io/darkplus-ai/" 5000 2
+          check_url "CipherOS Mirror" "https://creovoai-puneet.github.io/cipheros-ai/" 5000 2
+          check_url "LinkPitch" "https://creovoai-puneet.github.io/linkpitch/" 10000 2
+          check_url "VYRO Portal" "https://creovoai-puneet.github.io/vyro-live/" 4000 2
+          check_url "Bandhan Portal" "https://creovoai-puneet.github.io/bandhan-matrimony/" 1000 2
+          # Render Free can cold-start in 30-45s
+          check_url "WORLDNEXA API" "https://worldnexa.onrender.com/api/health" 10 3
+
+          # Supabase public RLS tables + quota lock RPC
+          SB="https://qsjkwsbdmbptxfppfuxj.supabase.co"
+          KEY="sb_publishable_cFF5jIOnLFfJpyvM1aB3uA_NzHChNJx"
+          for tbl in reviews darkplus_profiles darkplus_payments; do
+            code=$(curl -sS -m 15 -o /dev/null -w "%{http_code}" -H "apikey: $KEY" "$SB/rest/v1/${tbl}?select=id&limit=1" || echo "000")
+            if [ "$code" = "200" ]; then
+              echo "✅ Supabase $tbl — HTTP $code"
+              REPORT="${REPORT}| Supabase \`$tbl\` | REST API | HTTP $code | RLS | ✅ OK |\n"
+            else
+              echo "❌ Supabase $tbl — HTTP $code"
+              REPORT="${REPORT}| Supabase \`$tbl\` | REST API | HTTP $code | RLS | ❌ FAIL |\n"
+              FAILED=1
+            fi
+          done
+
+          rpc_out=$(curl -sS -m 15 -X POST -H "apikey: $KEY" -H "Content-Type: application/json" "$SB/rest/v1/rpc/darkplus_consume_quota" -d '{}' || echo "")
+          if echo "$rpc_out" | grep -q "not_authenticated"; then
+            echo "✅ Supabase darkplus_consume_quota — lock active"
+            REPORT="${REPORT}| Supabase \`darkplus_consume_quota\` | RPC | HTTP 200 | Locked | ✅ OK |\n"
+          else
+            echo "❌ Supabase darkplus_consume_quota — unexpected: $rpc_out"
+            REPORT="${REPORT}| Supabase \`darkplus_consume_quota\` | RPC | ERROR | Check | ❌ FAIL |\n"
+            FAILED=1
+          fi
+
+          {
+            echo "## Daily Live Health Report ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+            echo ""
+            echo "| Service | Target | Status | Size / Mode | Result |"
+            echo "| --- | --- | --- | --- | --- |"
+            printf "%b" "$REPORT"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$FAILED" -ne 0 ]; then
+            echo "One or more health checks failed!"
+            exit 1
+          fi
+          echo "All live sites, APIs, and Supabase checks PASSED."

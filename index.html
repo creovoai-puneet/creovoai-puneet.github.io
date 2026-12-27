@@ -212,11 +212,11 @@
         </div>
 
         <div>
-          <h3 style="margin:0 0 12px;font-size:16px;">Send Honest Feedback or Inquiry</h3>
+          <h3 style="margin:0 0 12px;font-size:16px;">Post an Honest Review or Send Feedback</h3>
           <form id="feedbackForm">
             <div class="field">
               <label for="fbName">Your Name / Brand</label>
-              <input class="input" id="fbName" required placeholder="e.g., Rahul Sharma" />
+              <input class="input" id="fbName" required minlength="2" maxlength="70" placeholder="e.g., Rahul Sharma" />
             </div>
             <div class="field">
               <label for="fbApp">Product</label>
@@ -224,17 +224,39 @@
                 <option value="DarkPlus AI">DarkPlus AI</option>
                 <option value="LinkPitch">LinkPitch</option>
                 <option value="WORLDNEXA">WORLDNEXA</option>
-                <option value="Bandhan Matrimony">Bandhan Matrimony</option>
                 <option value="VYRO">VYRO</option>
+                <option value="Bandhan Matrimony">Bandhan Matrimony</option>
                 <option value="Partnership / General">Partnership / General</option>
               </select>
             </div>
             <div class="field">
-              <label for="fbMsg">Message or Honest Review</label>
-              <textarea class="textarea" id="fbMsg" required placeholder="Share your experience or business inquiry..."></textarea>
+              <label>Rating</label>
+              <div id="hubStars" style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" data-s="1">1★</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-s="2">2★</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-s="3">3★</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-s="4">4★</button>
+                <button type="button" class="btn btn-primary btn-sm" data-s="5">5★</button>
+              </div>
             </div>
-            <button class="btn btn-primary" type="submit" style="width:100%;">Send via Email &rarr;</button>
+            <div class="field">
+              <label for="fbMsg">Message or Honest Review</label>
+              <textarea class="textarea" id="fbMsg" required minlength="5" maxlength="1000" placeholder="Share your real experience or business inquiry..."></textarea>
+            </div>
+            <button class="btn btn-primary" id="fbSubmitBtn" type="submit" style="width:100%;">Submit Review Online &rarr;</button>
+            <div id="fbStatus" style="font-size:12.5px;margin-top:8px;color:var(--ink-secondary);"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="fbCopyBtn" style="flex:1;">Copy Message</button>
+              <a class="btn btn-secondary btn-sm" id="fbGmailLink" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&to=Ghaintyaar5@gmail.com" style="flex:1;">Open Gmail Web ↗</a>
+            </div>
           </form>
+        </div>
+      </div>
+
+      <div style="margin-top:26px;padding-top:20px;border-top:1px solid var(--border);">
+        <h3 style="margin:0 0 12px;font-size:15.5px;">Recent Community Reviews (Real Cloud Submissions)</h3>
+        <div id="hubReviewsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+          <div style="font-size:13px;color:var(--ink-muted);">Loading real feedback...</div>
         </div>
       </div>
     </section>
@@ -245,6 +267,7 @@
         <a href="https://creovoai-puneet.github.io/darkplus-ai/" target="_blank" rel="noopener">DarkPlus AI</a>
         <a href="https://creovoai-puneet.github.io/linkpitch/" target="_blank" rel="noopener">LinkPitch</a>
         <a href="https://worldnexa.onrender.com/" target="_blank" rel="noopener">WORLDNEXA</a>
+        <a href="https://creovoai-puneet.github.io/vyro-live/" target="_blank" rel="noopener">VYRO</a>
         <a href="https://creovoai-puneet.github.io/bandhan-matrimony/" target="_blank" rel="noopener">Bandhan</a>
         <a href="mailto:Ghaintyaar5@gmail.com">Contact</a>
       </div>
@@ -252,6 +275,10 @@
   </main>
 
   <script>
+    const SB_URL = "https://qsjkwsbdmbptxfppfuxj.supabase.co";
+    const SB_KEY = "sb_publishable_cFF5jIOnLFfJpyvM1aB3uA_NzHChNJx";
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
     const root = document.documentElement;
     const saved = localStorage.getItem("puneet_hub_theme");
     if (saved) root.setAttribute("data-theme", saved);
@@ -260,15 +287,88 @@
       root.setAttribute("data-theme", next);
       localStorage.setItem("puneet_hub_theme", next);
     });
-    document.getElementById("feedbackForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const name = document.getElementById("fbName").value.trim();
+
+    let pickedStars = 5;
+    document.querySelectorAll("#hubStars button").forEach(b => b.addEventListener("click", () => {
+      pickedStars = Number(b.dataset.s) || 5;
+      document.querySelectorAll("#hubStars button").forEach(x => {
+        x.className = Number(x.dataset.s) === pickedStars ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+      });
+    }));
+
+    function buildMsg() {
+      const name = document.getElementById("fbName").value.trim() || "Visitor";
       const app = document.getElementById("fbApp").value;
       const msg = document.getElementById("fbMsg").value.trim();
-      const subject = encodeURIComponent(`[${app}] Feedback / Inquiry from ${name}`);
-      const body = encodeURIComponent(`Name/Brand: ${name}\nProduct: ${app}\n\n${msg}\n\n(Sent via creovoai-puneet.github.io)`);
-      window.location.href = `mailto:Ghaintyaar5@gmail.com?subject=${subject}&body=${body}`;
+      return { name, app, msg, full: `Name/Brand: ${name}\nProduct: ${app}\nRating: ${pickedStars}/5\n\n${msg}` };
+    }
+    function updateGmail() {
+      const m = buildMsg();
+      document.getElementById("fbGmailLink").href = `https://mail.google.com/mail/?view=cm&to=Ghaintyaar5@gmail.com&su=${encodeURIComponent(`[${m.app}] Review / Inquiry from ${m.name}`)}&body=${encodeURIComponent(m.full)}`;
+    }
+    ["fbName", "fbApp", "fbMsg"].forEach(id => document.getElementById(id).addEventListener("input", updateGmail));
+    document.getElementById("fbCopyBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(buildMsg().full).then(() => {
+        document.getElementById("fbStatus").textContent = "Copied! Paste anywhere or open Gmail Web.";
+      });
     });
+
+    async function loadReviews() {
+      const box = document.getElementById("hubReviewsList");
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/reviews?order=created_at.desc&limit=6`, { headers: { apikey: SB_KEY } });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const rows = await res.json();
+        if (!rows.length) {
+          box.innerHTML = `<div style="font-size:13px;color:var(--ink-muted);">Be the first real user to share honest feedback above!</div>`;
+          return;
+        }
+        box.innerHTML = rows.map(r => `
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:13px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;">
+              <span>${esc(r.name)}</span>
+              <span style="color:#f59e0b;">${"★".repeat(Math.max(1, Math.min(5, Number(r.stars) || 5)))}</span>
+            </div>
+            <div style="font-size:13px;color:var(--ink-secondary);margin-top:5px;">${esc(r.text)}</div>
+          </div>`).join("");
+      } catch (err) {
+        box.innerHTML = `<div style="font-size:13px;color:var(--ink-muted);">Reviews temporarily unavailable (${esc(err.message)}).</div>`;
+      }
+    }
+
+    document.getElementById("feedbackForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const status = document.getElementById("fbStatus");
+      const btn = document.getElementById("fbSubmitBtn");
+      const m = buildMsg();
+      if (m.name.length < 2 || m.msg.length < 5) {
+        status.textContent = "Please enter your name and at least 5 characters.";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+      status.textContent = "";
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/reviews`, {
+          method: "POST",
+          headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=representation" },
+          body: JSON.stringify({ name: `${m.name} (${m.app})`.slice(0, 80), text: m.msg.slice(0, 1000), stars: pickedStars })
+        });
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        status.style.color = "var(--ok)";
+        status.textContent = "✓ Thank you! Your honest review is now live.";
+        e.target.reset();
+        loadReviews();
+      } catch (err) {
+        status.style.color = "#b91c1c";
+        status.textContent = `Upload failed (${err.message}). Use Copy Message or Open Gmail Web below.`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Review Online →";
+      }
+    });
+    updateGmail();
+    loadReviews();
   </script>
 </body>
 </html>

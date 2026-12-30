@@ -243,6 +243,42 @@
           </div>
         </div>
       </div>
+
+      <div class="grid-2" style="margin-top:18px;">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Konse Creators Add Hue (Live List)</h2>
+            <span class="pill ok" id="creatorsCountBadge">Loading...</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Creator Name</th><th>Handle</th><th>Country / Plan</th><th>Added</th></tr>
+              </thead>
+              <tbody id="overviewCreators">
+                <tr><td colspan="4" class="meta">Loading creators...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Content Section (All Platforms)</h2>
+            <span class="pill info">Live Content Hub</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Platform / Type</th><th>Live Content</th><th>Action</th></tr>
+              </thead>
+              <tbody id="overviewContent">
+                <tr><td colspan="3" class="meta">Loading content...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: VISITORS, SUBSCRIBERS & CREATORS -->
@@ -709,6 +745,28 @@ create policy "anon_read_visits" on public.site_visits for select to anon using 
             <tr><td><strong>Bandhan Matrimony</strong></td><td>18+ Profiles</td><td class="meta">Gold ₹1,499 / Platinum ₹3,999</td></tr>
             <tr><td><strong>LOVE CONNECT</strong></td><td>Google Auth</td><td class="meta">18+ Dating Members</td></tr>
             <tr><td><strong>KASHVO FINANCE</strong></td><td>Firebase Auth</td><td class="meta">Verified Partners (/admin)</td></tr>
+          `;
+        }
+
+        const overviewCreatorsEl = document.getElementById("overviewCreators");
+        const creatorsBadgeEl = document.getElementById("creatorsCountBadge");
+        if (creatorsBadgeEl) creatorsBadgeEl.textContent = `${cleanCreators.length} Creators Joined`;
+        if (overviewCreatorsEl) {
+          overviewCreatorsEl.innerHTML = cleanCreators.length
+            ? cleanCreators.map((c) => `<tr><td><strong>${c.name || "Creator"}</strong></td><td><a href="https://linkpitch-app.cloud.run/#@${encodeURIComponent(c.handle || "")}" target="_blank" rel="noopener" style="color:#38bdf8;">@${c.handle || "user"}</a></td><td class="meta">${c.country || "Global"} · ${c.plan || "free"}</td><td class="meta">${c.created_at ? new Date(c.created_at).toLocaleDateString() : "—"}</td></tr>`).join("")
+            : `<tr><td colspan="4" class="meta">No creators added yet.</td></tr>`;
+        }
+
+        const overviewContentEl = document.getElementById("overviewContent");
+        if (overviewContentEl) {
+          const latestReview = cleanReviews[0] ? `${cleanReviews[0].stars || 5}★ by ${cleanReviews[0].name}: "${(cleanReviews[0].text || "").slice(0, 42)}..."` : "Verified user reviews";
+          overviewContentEl.innerHTML = `
+            <tr><td><strong>LinkPitch Media Kits</strong></td><td class="meta">${cleanCreators.length} Live Creator Media Kits &amp; Pitch Decks</td><td><a class="btn" href="https://linkpitch-app.cloud.run/" target="_blank" rel="noopener">Open ↗</a></td></tr>
+            <tr><td><strong>LOVE CONNECT Gallery</strong></td><td class="meta">6 Photos + Live Checkout &amp; 18+ Dating</td><td><a class="btn" href="https://creovo-hub-1064525964177.asia-south1.run.app/love-connect-gallery.html" target="_blank" rel="noopener">Open ↗</a></td></tr>
+            <tr><td><strong>Traffic Engine Content</strong></td><td class="meta">Daily Shorts, Veo 9:16 Prompts, SEO Blogs &amp; Reddit/Quora</td><td><a class="btn" href="https://love-connect-engine-1064525964177.asia-south1.run.app/" target="_blank" rel="noopener">Open ↗</a></td></tr>
+            <tr><td><strong>NEXTUBE Video Hub</strong></td><td class="meta">Public Videos, Channels &amp; Creator Shorts</td><td><a class="btn" href="https://nextube.cloud.run/" target="_blank" rel="noopener">Open ↗</a></td></tr>
+            <tr><td><strong>Bandhan Matrimony</strong></td><td class="meta">18+ Profiles, Gold/Platinum Plans &amp; Matchmaking</td><td><a class="btn" href="https://bandhan-matrimony.cloud.run/" target="_blank" rel="noopener">Open ↗</a></td></tr>
+            <tr><td><strong>User Reviews (${cleanReviews.length})</strong></td><td class="meta">${latestReview}</td><td><button class="btn" type="button" onclick="document.querySelector('[data-tab=visitors]').click()">View ↗</button></td></tr>
           `;
         }
 

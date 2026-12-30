@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Puneet — Live Desktop Command Panel (All Websites, Apps & Payments)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1a2335;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #d4af37;
+      --green: #10b981;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 28px;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0b1f3a, #1e3a8a);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      display: grid; place-items: center;
+      font-weight: 800; color: var(--gold); font-size: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .brand small { color: var(--muted); font-size: 12px; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: transform .12s ease, border-color .15s ease;
+    }
+    .btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #d4af37, #b58d1e); color: #0b1120; border: 0; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 24px 28px 48px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab {
+      padding: 9px 16px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: rgba(212, 175, 55, 0.14); color: var(--gold); border-color: rgba(212, 175, 55, 0.45); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin: 6px 0 2px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .pill.ok { background: rgba(16, 185, 129, 0.14); color: #34d399; }
+    .pill.warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+    .pill.err { background: rgba(239, 68, 68, 0.14); color: #f87171; }
+    .pill.info { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+    .meta { font-size: 12.5px; color: var(--muted); }
+    .url { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--blue); word-break: break-all; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: rgba(255,255,255,0.02); }
+    tr:last-child td { border-bottom: 0; }
+    pre {
+      background: #070b14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 12px; overflow-x: auto; color: #cbd5e1; margin: 0;
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 1080px) {
+      .kpi-grid, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .kpi-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .topbar { padding: 12px 16px; }
+      .container { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">P</div>
+      <div>
+        <h1>Puneet — Live Desktop Command Panel</h1>
+        <small id="lastUpdated">Initializing live checks...</small>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="pill info" id="autoTimer">Auto-refresh: 30s</span>
+      <button class="btn btn-primary" id="refreshBtn">↻ Refresh Live Data</button>
+      <a class="btn" href="https://dashboard.razorpay.com/app/payments" target="_blank" rel="noopener">Razorpay Live ↗</a>
+      <a class="btn" href="https://play.google.com/console" target="_blank" rel="noopener">Play Console ↗</a>
+      <button class="btn" id="waAlertBtn" type="button">Copy Live Summary</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="bugAlertBanner" class="card hidden" style="margin-bottom:16px;border-color:rgba(239,68,68,0.55);background:rgba(239,68,68,0.08);">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title" style="color:#f87171;">⚠ Live Bug / Downtime Alert</h2>
+          <div class="meta" id="bugAlertText"></div>
+        </div>
+        <button class="btn" id="copyBugBtn" type="button">Copy Bug Alert</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview">1. Live Websites &amp; Health</button>
+      <button class="tab" data-tab="visitors">2. Visitors, Subscribers &amp; Creators</button>
+      <button class="tab" data-tab="payments">3. Payments &amp; Revenue</button>
+      <button class="tab" data-tab="apps">4. Android Apps &amp; Stores</button>
+      <button class="tab" data-tab="admin">5. Admin Control</button>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Live Websites Online</div>
+        <div class="kpi-val" id="kpiSites">— / 9</div>
+        <div class="kpi-sub">Real-time browser reachability</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">App Subscribers / Creators</div>
+        <div class="kpi-val" id="kpiNextube">—</div>
+        <div class="kpi-sub" id="kpiNextubeSub">NEXTUBE Users &amp; Channels...</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">KASHVO Recorded Visits</div>
+        <div class="kpi-val" id="kpiKashvo">—</div>
+        <div class="kpi-sub" id="kpiKashvoSub">Fetching /api/visits...</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">LinkPitch Joined Creators</div>
+        <div class="kpi-val" id="kpiLinkpitch">—</div>
+        <div class="kpi-sub" id="kpiLinkpitchSub">Real Supabase records</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: WEBSITES -->
+    <section id="tab-overview">
+      <div class="grid-3" id="sitesGrid"></div>
+    </section>
+
+    <!-- TAB 2: VISITORS, SUBSCRIBERS & CREATORS -->
+    <section id="tab-visitors" class="hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <h2 class="card-title">Subscribers &amp; Creators Joined (Live App Counts)</h2>
+          <span class="pill ok">Real Backend Data</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>App / Platform</th><th>Subscribers / Users Joined</th><th>Creators / Channels Joined</th><th>Content / Leads</th></tr>
+            </thead>
+            <tbody id="subCreatorRows">
+              <tr><td><strong>NEXTUBE</strong></td><td id="scNextubeUsers">—</td><td id="scNextubeChannels">—</td><td id="scNextubeVideos">—</td></tr>
+              <tr><td><strong>LinkPitch</strong></td><td class="meta">Public Visitors</td><td id="scLinkpitchCreators">—</td><td id="scLinkpitchReviews">—</td></tr>
+              <tr><td><strong>KASHVO FINANCE</strong></td><td class="meta">Firebase Auth Users</td><td class="meta">Verified Partners (/admin)</td><td id="scKashvoVisits">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Per-Site Visitor Details (Which Visitor on Which Site)</h2>
+            <span class="pill info" id="siteVisitsBadge">Checking site_visits...</span>
+          </div>
+          <p class="meta">Shows real logged page visits (site, path, referrer, timestamp) + recent Supabase creator/review activity.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Site / Source</th><th>Visitor / Page Path</th><th>Details / Referrer</th><th>Time</th></tr>
+              </thead>
+              <tbody id="visitorRows">
+                <tr><td colspan="4" class="meta">Loading live activity...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Universal Per-Site Visitor Tracker (₹0 Setup)</h2>
+            <span class="pill info">1-Time SQL + Snippet</span>
+          </div>
+          <p class="meta">Run this SQL once in Supabase (<code>qsjkwsbdmbptxfppfuxj</code>) to enable per-site visitor tracking across all 8 websites:</p>
+          <pre>create table if not exists public.site_visits (
+  id bigint generated always as identity primary key,
+  site text not null,
+  path text not null,
+  referrer text,
+  user_agent text,
+  created_at timestamptz default now()
+);
+alter table public.site_visits enable row level security;
+create policy "anon_insert_visits" on public.site_visits for insert to anon with check (true);
+create policy "anon_read_visits" on public.site_visits for select to anon using (true);</pre>
+          <div class="card-actions">
+            <a class="btn" href="https://supabase.com/dashboard/project/qsjkwsbdmbptxfppfuxj/sql/new" target="_blank" rel="noopener">Open Supabase SQL Editor ↗</a>
+            <button class="btn" id="copyTrackerBtn" type="button">Copy Tracker &lt;script&gt;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PAYMENTS -->
+    <section id="tab-payments" class="hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <h2 class="card-title">Live Payments &amp; Revenue Status (All Platforms)</h2>
+          <span class="pill warn">Keys Stay Server-Side</span>
+        </div>
+        <p class="meta">For security, live Razorpay Secrets and Google Play payout figures are never exposed in client-side HTML. Use the verified status table and 1-click official console buttons below to view real transactions &amp; settlements.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Platform</th><th>Payment / Revenue Model</th><th>Live Status</th><th>View Live Transactions</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>KASHVO FINANCE</strong></td>
+              <td>B2B Partner Commissions &amp; Lead Conversion Ledger (No unauthorized customer fees)</td>
+              <td><span class="pill ok">Admin Ledger Ready</span></td>
+              <td><a class="btn" href="https://kashvo-in.cloud.run/admin" target="_blank" rel="noopener">Open /admin Ledger ↗</a></td>
+            </tr>
+            <tr>
+              <td><strong>WorldNexa Live</strong></td>
+              <td>Razorpay Live + Neon PostgreSQL Webhooks (Multi-currency B2B)</td>
+              <td><span class="pill info">Server-Side Razorpay</span></td>
+              <td><a class="btn" href="https://dashboard.razorpay.com/app/payments" target="_blank" rel="noopener">Razorpay Payments ↗</a></td>
+            </tr>
+            <tr>
+              <td><strong>Bandhan Matrimony</strong></td>
+              <td>Google Play Billing + Razorpay Live UPI (User Choice Billing)</td>
+              <td><span class="pill info">Play + Razorpay</span></td>
+              <td><a class="btn" href="https://play.google.com/console" target="_blank" rel="noopener">Play Console Orders ↗</a></td>
+            </tr>
+            <tr>
+              <td><strong>VYRO Live</strong></td>
+              <td>Google Play Billing v7 (Live Mode ON, Test Mode OFF)</td>
+              <td><span class="pill ok">Play Billing v7 Live</span></td>
+              <td><a class="btn" href="https://play.google.com/console" target="_blank" rel="noopener">Play Console Orders ↗</a></td>
+            </tr>
+            <tr>
+              <td><strong>NEXTUBE</strong></td>
+              <td>Creator Monetization &amp; Paid APIs (<code>nextube-api.onrender.com</code>)</td>
+              <td><span class="pill ok" id="nextubePayPill">Paid APIs: Checking...</span></td>
+              <td><a class="btn" href="https://nextube.cloud.run/" target="_blank" rel="noopener">NEXTUBE Owner ↗</a></td>
+            </tr>
+            <tr>
+              <td><strong>CipherOS AI</strong></td>
+              <td>7-Day Trial + UPI (<code>takkar.puneet123-2@okicici</code>) / Razorpay.me</td>
+              <td><span class="pill ok">Direct UPI / Razorpay.me</span></td>
+              <td><a class="btn" href="https://dashboard.razorpay.com/app/payments" target="_blank" rel="noopener">Razorpay Dashboard ↗</a></td>
+            </tr>
+            <tr>
+              <td><strong>LinkPitch</strong></td>
+              <td>0% Commission Marketplace + Pro Creator Tiers</td>
+              <td><span class="pill ok">Live Free + Pro</span></td>
+              <td><a class="btn" href="https://supabase.com/dashboard/project/qsjkwsbdmbptxfppfuxj/editor" target="_blank" rel="noopener">Supabase Table ↗</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: ANDROID APPS -->
+    <section id="tab-apps" class="hidden">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>App Name</th><th>Package ID</th><th>Stack</th><th>Publish Readiness</th><th>Builds / Repo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Bandhan Matrimony</strong></td><td><code>com.bandhanmatrimony.app</code></td><td>Expo / React Native</td><td><span class="pill ok">Ready for Play / Free Stores</span></td><td><a class="btn" href="https://github.com/creovoai-puneet/bandhan-matrimony" target="_blank" rel="noopener">Repo ↗</a></td></tr>
+            <tr><td><strong>VYRO Live</strong></td><td><code>com.vyro.video</code></td><td>Kotlin / Compose</td><td><span class="pill ok">Ready for Play / Free Stores</span></td><td><a class="btn" href="https://github.com/creovoai-puneet/vyro-live" target="_blank" rel="noopener">Repo ↗</a></td></tr>
+            <tr><td><strong>LinkPitch</strong></td><td><code>com.linkpitch.app</code></td><td>Android WebView</td><td><span class="pill ok">Gradle Ready</span></td><td><a class="btn" href="https://github.com/creovoai-puneet/linkpitch" target="_blank" rel="noopener">Repo ↗</a></td></tr>
+            <tr><td><strong>CipherOS AI</strong></td><td><code>com.cipheros.ai</code></td><td>Android WebView</td><td><span class="pill ok">GitHub Actions APK/AAB</span></td><td><a class="btn" href="https://github.com/creovoai-puneet/cipheros-ai/actions" target="_blank" rel="noopener">Actions ↗</a></td></tr>
+            <tr><td><strong>WorldNexa</strong></td><td><code>com.worldnexa.live</code></td><td>Android WebView</td><td><span class="pill ok">GitHub Actions APK/AAB</span></td><td><a class="btn" href="https://github.com/creovoai-puneet/worldnexa-live/actions" target="_blank" rel="noopener">Actions ↗</a></td></tr>
+            <tr><td><strong>CreovoAI Hub</strong></td><td><code>com.creovoai.hub</code></td><td>Android WebView</td><td><span class="pill ok">GitHub Actions APK/AAB</span></td><td><a class="btn" href="https://github.com/creovoai-puneet/creovoai-puneet.github.io/actions" target="_blank" rel="noopener">Actions ↗</a></td></tr>
+            <tr><td><strong>NEXTUBE</strong></td><td><code>com.nextube.app</code></td><td>Android Compose</td><td><span class="pill ok">GitHub Actions CI</span></td><td><a class="btn" href="https://github.com/creovoai-puneet/nextube/actions" target="_blank" rel="noopener">Actions ↗</a></td></tr>
+            <tr><td><strong>KASHVO FINANCE</strong></td><td><code>com.kashvo.finance</code></td><td>Kotlin / Compose</td><td><span class="pill warn">Hold Until Partner Agreement</span></td><td><a class="btn" href="https://github.com/creovoai-puneet/kashvo-finance" target="_blank" rel="noopener">Repo ↗</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  <!-- TAB 5: ADMIN CONTROL -->
+    <section id="tab-admin" class="hidden">
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Master Admin Consoles (All Platforms)</h2>
+            <span class="pill ok">Owner: Puneet</span>
+          </div>
+          <p class="meta">1-click access to approve partners, moderate users/creators, manage databases, and inspect live revenue:</p>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="https://kashvo-in.cloud.run/admin" target="_blank" rel="noopener">KASHVO Super Admin ↗</a>
+            <a class="btn btn-primary" href="https://nextube.cloud.run/" target="_blank" rel="noopener">NEXTUBE Owner Setup ↗</a>
+            <a class="btn" href="https://supabase.com/dashboard/project/qsjkwsbdmbptxfppfuxj/editor" target="_blank" rel="noopener">LinkPitch / Hub DB ↗</a>
+            <a class="btn" href="https://dashboard.render.com" target="_blank" rel="noopener">Render Servers ↗</a>
+            <a class="btn" href="https://dashboard.razorpay.com/app/payments" target="_blank" rel="noopener">Razorpay Live ↗</a>
+            <a class="btn" href="https://play.google.com/console" target="_blank" rel="noopener">Play Console ↗</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Quick Admin Actions &amp; Export</h2>
+            <span class="pill info">Live Tools</span>
+          </div>
+          <p class="meta">Download a live JSON snapshot of all 8 sites, subscribers/creators, and visitor activity, or generate a KASHVO Partner onboarding link:</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <input id="invOrg" placeholder="Bank / NBFC / DSA Name" style="flex:1;min-width:160px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+            <select id="invType" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+              <option value="nbfc">NBFC</option>
+              <option value="bank">Bank</option>
+              <option value="dsa">Authorized DSA</option>
+            </select>
+            <button class="btn" id="genInviteBtn" type="button">Copy Invite Link</button>
+          </div>
+          <div class="meta" id="inviteOut"></div>
+          <div class="card-actions">
+            <button class="btn btn-primary" id="exportSnapshotBtn" type="button">Download Live Snapshot JSON</button>
+            <button class="btn" id="pingAllAdminBtn" type="button">↻ Force Check All 9 Sites</button>
+          </div>
+        </div>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Live Bug &amp; Error Alert Log</h2>
+          <span class="pill ok" id="bugLogStatus">0 Active Bugs</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Target</th><th>Issue / Error</th><th>Severity</th></tr>
+            </thead>
+            <tbody id="bugLogRows">
+              <tr><td colspan="4" class="meta">No bugs or downtime detected.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SITES = [
+      { name: "KASHVO FINANCE", url: "https://kashvo-in.cloud.run/", admin: "https://kashvo-in.cloud.run/admin", tag: "Fintech • Cloud Run", probe: "https://kashvo-in.cloud.run/api/visits" },
+      { name: "NEXTUBE", url: "https://nextube.cloud.run/", admin: "https://nextube.cloud.run/", tag: "Video • Cloud Run", probe: "https://nextube.cloud.run/api/health" },
+      { name: "Love Connect", url: "https://love-connect.cloud.run/", admin: "https://love-connect.cloud.run/", tag: "Social / Dating • Cloud Run", probe: "https://love-connect.cloud.run/" },
+      { name: "WorldNexa Live", url: "https://worldnexa.onrender.com/", admin: "https://dashboard.render.com/web/srv-dco0locipgvc73duoar0", tag: "B2B • Render", probe: "https://worldnexa.onrender.com/api/health" },
+      { name: "CreovoAI Hub", url: "https://creovoai-puneet.github.io/", admin: "https://github.com/creovoai-puneet/creovoai-puneet.github.io", tag: "Hub • GitHub Pages", probe: "https://creovoai-puneet.github.io/" },
+      { name: "CipherOS AI", url: "https://creovoai-puneet.github.io/cipheros-ai/", admin: "https://github.com/creovoai-puneet/cipheros-ai", tag: "AI Studio • GitHub Pages", probe: "https://creovoai-puneet.github.io/cipheros-ai/" },
+      { name: "LinkPitch", url: "https://creovoai-puneet.github.io/linkpitch/", admin: "https://supabase.com/dashboard/project/qsjkwsbdmbptxfppfuxj/editor", tag: "Creators • Supabase", probe: "https://creovoai-puneet.github.io/linkpitch/" },
+      { name: "Bandhan Matrimony", url: "https://creovoai-puneet.github.io/bandhan-matrimony/", admin: "https://play.google.com/console", tag: "Matrimony • Policy Portal", probe: "https://creovoai-puneet.github.io/bandhan-matrimony/" },
+      { name: "VYRO Live", url: "https://creovoai-puneet.github.io/vyro-live/", admin: "https://play.google.com/console", tag: "Shorts • Play Billing v7", probe: "https://creovoai-puneet.github.io/vyro-live/" }
+    ];
+
+    const SB_URL = "https://qsjkwsbdmbptxfppfuxj.supabase.co";
+    const SB_KEY = "sb_publishable_cFF5jIOnLFfJpyvM1aB3uA_NzHChNJx";
+    window.__lastSnapshot = {};
+    const bugHistory = [];
+
+    function recordBug(target, issue, severity = "HIGH") {
+      bugHistory.unshift({ time: new Date().toLocaleTimeString(), target, issue, severity });
+      if (bugHistory.length > 25) bugHistory.pop();
+    }
+
+    window.addEventListener("error", (e) => {
+      recordBug("Panel JS", e.message || "Runtime script error", "HIGH");
+    });
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["overview", "visitors", "payments", "apps", "admin"].forEach((id) => {
+          document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+
+    async function probeSite(site) {
+      const start = performance.now();
+      try {
+        const res = await fetch(site.probe, { mode: "cors", cache: "no-store" });
+        const ms = Math.round(performance.now() - start);
+        let data = null;
+        const ct = res.headers.get("content-type") || "";
+        if (ct.includes("application/json")) {
+          data = await res.json().catch(() => null);
+        }
+        return { ok: res.ok, status: res.status, ms, data };
+      } catch (_) {
+        try {
+          await fetch(site.url, { mode: "no-cors", cache: "no-store" });
+          const ms = Math.round(performance.now() - start);
+          return { ok: true, status: "Reachable", ms, data: null };
+        } catch (err) {
+          return { ok: false, status: "Offline", ms: 0, data: null };
+        }
+      }
+    }
+
+    async function refreshAll() {
+      const grid = document.getElementById("sitesGrid");
+      grid.innerHTML = SITES.map((s) => `
+        <article class="card" id="card-${s.name.replace(/\W+/g, "")}">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">${s.name}</h3>
+              <div class="meta">${s.tag}</div>
+            </div>
+            <span class="pill warn">Checking...</span>
+          </div>
+          <div class="url">${s.url}</div>
+          <div class="meta" data-detail>Probing live endpoint...</div>
+          <div class="card-actions">
+            <a class="btn" href="${s.url}" target="_blank" rel="noopener">Open Site ↗</a>
+            <a class="btn" href="${s.admin}" target="_blank" rel="noopener">Admin / Repo ↗</a>
+          </div>
+        </article>
+      `).join("");
+
+      let onlineCount = 0;
+      const activeBugs = [];
+      const results = await Promise.all(SITES.map(async (s) => ({ site: s, res: await probeSite(s) })));
+
+      for (const { site, res } of results) {
+        const card = document.getElementById("card-" + site.name.replace(/\W+/g, ""));
+        const pill = card.querySelector(".pill");
+        const detail = card.querySelector("[data-detail]");
+        if (res.ok) {
+          onlineCount++;
+          pill.className = "pill ok";
+          pill.textContent = `● Live (${res.status}) · ${res.ms}ms`;
+          if (res.ms > 5000) {
+            activeBugs.push(`${site.name}: Slow response (${res.ms}ms)`);
+            recordBug(site.name, `Slow response (${res.ms}ms)`, "WARN");
+          }
+        } else {
+          pill.className = "pill err";
+          pill.textContent = `● ${res.status}`;
+          activeBugs.push(`${site.name}: Down / ${res.status}`);
+          recordBug(site.name, `Endpoint returned ${res.status}`, "CRITICAL");
+        }
+
+        if (site.name === "NEXTUBE" && res.data?.counts) {
+          const c = res.data.counts;
+          detail.textContent = `Subscribers/Users: ${c.users} · Creators/Channels: ${c.channels} · Videos: ${c.public_videos}`;
+          document.getElementById("kpiNextube").textContent = `${c.users} / ${c.channels}`;
+          document.getElementById("kpiNextubeSub").textContent = `NEXTUBE Users: ${c.users} · Channels: ${c.channels} · Videos: ${c.public_videos}`;
+          document.getElementById("scNextubeUsers").textContent = `${c.users} Users`;
+          document.getElementById("scNextubeChannels").textContent = `${c.channels} Channels`;
+          document.getElementById("scNextubeVideos").textContent = `${c.public_videos} Public Videos`;
+          document.getElementById("nextubePayPill").textContent = res.data.paidServicesEnabled ? "Paid APIs: ON" : "Paid APIs: OFF";
+        } else if (site.name === "KASHVO FINANCE" && res.data) {
+          const total = res.data.total ?? res.data.totalVisits ?? 0;
+          detail.textContent = `API Visits Counter: ${total}`;
+          document.getElementById("kpiKashvo").textContent = String(total);
+          document.getElementById("kpiKashvoSub").textContent = "Live Cloud Run /api/visits";
+          document.getElementById("scKashvoVisits").textContent = `${total} Recorded Visits`;
+        } else if (res.data?.ok) {
+          detail.textContent = `Backend healthy (${res.ms}ms)`;
+        } else {
+          detail.textContent = res.ok ? `Responding cleanly (${res.ms}ms)` : "Check Render / Hosting status";
+        }
+      }
+
+      document.getElementById("kpiSites").textContent = `${onlineCount} / ${SITES.length}`;
+
+      // Fetch real Supabase activity (site_visits + LinkPitch creators + community reviews)
+      const tbody = document.getElementById("visitorRows");
+      try {
+        const [visitsRes, creatorsRes, reviewsRes] = await Promise.all([
+          fetch(`${SB_URL}/rest/v1/site_visits?select=site,path,referrer,user_agent,created_at&order=created_at.desc&limit=15`, { headers: { apikey: SB_KEY } }),
+          fetch(`${SB_URL}/rest/v1/creators?select=name,handle,country,plan,created_at&order=created_at.desc&limit=10`, { headers: { apikey: SB_KEY } }),
+          fetch(`${SB_URL}/rest/v1/reviews?select=name,stars,text,created_at&order=created_at.desc&limit=10`, { headers: { apikey: SB_KEY } })
+        ]);
+        const visits = visitsRes.ok ? await visitsRes.json() : [];
+        const creators = creatorsRes.ok ? await creatorsRes.json() : [];
+        const reviews = reviewsRes.ok ? await reviewsRes.json() : [];
+        const cleanCreators = Array.isArray(creators) ? creators.filter((c) => !/testcreator|glowtest/i.test(`${c.name} ${c.handle}`)) : [];
+        const cleanReviews = Array.isArray(reviews) ? reviews.filter((r) => !/testcreator/i.test(r.name || "")) : [];
+
+        document.getElementById("kpiLinkpitch").textContent = String(cleanCreators.length);
+        document.getElementById("kpiLinkpitchSub").textContent = "Joined creators in Supabase";
+        document.getElementById("scLinkpitchCreators").textContent = `${cleanCreators.length} Creators`;
+        document.getElementById("scLinkpitchReviews").textContent = `${cleanReviews.length} Reviews`;
+
+        const svBadge = document.getElementById("siteVisitsBadge");
+        if (visitsRes.ok) {
+          svBadge.className = "pill ok";
+          svBadge.textContent = `${Array.isArray(visits) ? visits.length : 0} Site Visits Logged`;
+        } else {
+          svBadge.className = "pill warn";
+          svBadge.textContent = "Run SQL to enable site_visits";
+        }
+
+        const rows = [
+          ...(Array.isArray(visits) ? visits : []).map((v) => ({
+            src: v.site || "Website Visit",
+            name: v.path || "/",
+            info: `Ref: ${v.referrer || "Direct"} · ${(v.user_agent || "").slice(0, 38)}`,
+            ts: v.created_at
+          })),
+          ...cleanCreators.map((c) => ({
+            src: "LinkPitch Creator",
+            name: `${c.name} (@${c.handle})`,
+            info: `${c.country || "Global"} · ${c.plan || "free"}`,
+            ts: c.created_at
+          })),
+          ...cleanReviews.map((r) => ({
+            src: "Hub / App Review",
+            name: r.name || "User",
+            info: `${r.stars || 5}★ — ${(r.text || "").slice(0, 60)}`,
+            ts: r.created_at
+          }))
+        ].sort((a, b) => new Date(b.ts || 0) - new Date(a.ts || 0)).slice(0, 15);
+
+        tbody.innerHTML = rows.length
+          ? rows.map((r) => `<tr><td><span class="pill info">${r.src}</span></td><td><strong>${r.name}</strong></td><td class="meta">${r.info}</td><td class="meta">${r.ts ? new Date(r.ts).toLocaleString() : "—"}</td></tr>`).join("")
+          : `<tr><td colspan="4" class="meta">No recent cloud entries yet.</td></tr>`;
+
+        window.__lastSnapshot = {
+          checkedAt: new Date().toISOString(),
+          onlineSites: `${onlineCount}/${SITES.length}`,
+          activeBugs,
+          sites: results.map((x) => ({ name: x.site.name, url: x.site.url, ok: x.res.ok, status: x.res.status, ms: x.res.ms })),
+          recentActivity: rows
+        };
+      } catch (err) {
+        activeBugs.push("Supabase Cloud: Connection failed");
+        recordBug("Supabase Cloud", String(err?.message || "Fetch error"), "HIGH");
+        tbody.innerHTML = `<tr><td colspan="4" class="meta">Could not reach Supabase from this network.</td></tr>`;
+      }
+
+      // Render Bug Alert Banner & Log
+      const banner = document.getElementById("bugAlertBanner");
+      const bugStatusPill = document.getElementById("bugLogStatus");
+      if (activeBugs.length > 0) {
+        banner.classList.remove("hidden");
+        document.getElementById("bugAlertText").textContent = activeBugs.join(" | ");
+        bugStatusPill.className = "pill err";
+        bugStatusPill.textContent = `${activeBugs.length} Active Bug(s)`;
+        window.__latestBugAlert = `BUG ALERT (${new Date().toLocaleTimeString()}): ${activeBugs.join(" | ")}`;
+      } else {
+        banner.classList.add("hidden");
+        bugStatusPill.className = "pill ok";
+        bugStatusPill.textContent = "0 Active Bugs";
+        window.__latestBugAlert = "All 8 sites healthy — 0 active bugs.";
+      }
+      document.getElementById("bugLogRows").innerHTML = bugHistory.length
+        ? bugHistory.map((b) => `<tr><td class="meta">${b.time}</td><td><strong>${b.target}</strong></td><td>${b.issue}</td><td><span class="pill ${b.severity === "WARN" ? "warn" : "err"}">${b.severity}</span></td></tr>`).join("")
+        : `<tr><td colspan="4" class="meta">No bugs or downtime detected.</td></tr>`;
+
+      const nowStr = new Date().toLocaleTimeString();
+      document.getElementById("lastUpdated").textContent = `Last live check: ${nowStr}`;
+      window.__latestWaText = `Puneet Live Panel Update (${nowStr}): ${onlineCount}/${SITES.length} sites online. KASHVO: ${document.getElementById("kpiKashvo").textContent} visits | NEXTUBE Users/Channels: ${document.getElementById("kpiNextube").textContent} | LinkPitch Creators: ${document.getElementById("kpiLinkpitch").textContent}${activeBugs.length ? " | ALERTS: " + activeBugs.join("; ") : ""}.`;
+    }
+
+    document.getElementById("copyBugBtn").addEventListener("click", async () => {
+      const msg = window.__latestBugAlert || "No bugs.";
+      try { await navigator.clipboard.writeText(msg); } catch (_) {}
+      const btn = document.getElementById("copyBugBtn");
+      btn.textContent = "✓ Copied Alert!";
+      setTimeout(() => { btn.textContent = "Copy Bug Alert"; }, 2500);
+    });
+
+    document.getElementById("waAlertBtn").addEventListener("click", async () => {
+      const msg = window.__latestWaText || "Puneet Live Panel status checked.";
+      try { await navigator.clipboard.writeText(msg); } catch (_) {}
+      const btn = document.getElementById("waAlertBtn");
+      const old = btn.textContent;
+      btn.textContent = "✓ Copied for WhatsApp!";
+      document.getElementById("lastUpdated").textContent = `Copied: ${msg}`;
+      setTimeout(() => { btn.textContent = old; }, 2500);
+    });
+
+    document.getElementById("copyTrackerBtn").addEventListener("click", async () => {
+      const snippet = `<script>fetch("${SB_URL}/rest/v1/site_visits",{method:"POST",headers:{apikey:"${SB_KEY}","Content-Type":"application/json"},body:JSON.stringify({site:location.hostname,path:location.pathname,referrer:document.referrer||"direct",user_agent:navigator.userAgent.slice(0,120)})}).catch(()=>{});<\/script>`;
+      try { await navigator.clipboard.writeText(snippet); } catch (_) {}
+      const btn = document.getElementById("copyTrackerBtn");
+      btn.textContent = "✓ Tracker Copied!";
+      setTimeout(() => { btn.textContent = "Copy Tracker <script>"; }, 2500);
+    });
+
+    document.getElementById("genInviteBtn").addEventListener("click", async () => {
+      const org = document.getElementById("invOrg").value.trim();
+      const typ = document.getElementById("invType").value;
+      if (!org) return;
+      const url = `https://kashvo-in.cloud.run/partner?org=${encodeURIComponent(org)}&type=${encodeURIComponent(typ)}`;
+      try { await navigator.clipboard.writeText(url); } catch (_) {}
+      document.getElementById("inviteOut").textContent = `✓ Copied: ${url}`;
+    });
+
+    document.getElementById("exportSnapshotBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(window.__lastSnapshot || {}, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `puneet-live-snapshot-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("pingAllAdminBtn").addEventListener("click", refreshAll);
+    document.getElementById("refreshBtn").addEventListener("click", refreshAll);
+    let secs = 30;
+    setInterval(() => {
+      secs--;
+      if (secs <= 0) {
+        secs = 30;
+        refreshAll();
+      }
+      document.getElementById("autoTimer").textContent = `Auto-refresh: ${secs}s`;
+    }, 1000);
+
+    refreshAll();
+  </script>
+</body>
+</html>

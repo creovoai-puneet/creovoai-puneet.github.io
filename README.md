@@ -6,4 +6,4 @@ Central landing page linking all live products:
 - **Bandhan Matrimony:** https://creovoai-puneet.github.io/bandhan-matrimony/
 - **VYRO:** https://creovoai-puneet.github.io/vyro-live/
 
-Contact: `Ghaintyaar5@gmail.com`
+Contact: `puneettakkar293@gmail.com`

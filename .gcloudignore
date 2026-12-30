@@ -1,0 +1,9 @@
+.git/
+.github/
+.gitignore
+.env*
+android/
+play-store-assets/
+node_modules/.cache/
+.cache/
+*.map

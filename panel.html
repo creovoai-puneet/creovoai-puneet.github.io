@@ -207,6 +207,42 @@
     <!-- TAB 1: WEBSITES -->
     <section id="tab-overview">
       <div class="grid-3" id="sitesGrid"></div>
+
+      <div class="grid-2" style="margin-top:18px;">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Live Subscribers &amp; Creators</h2>
+            <button class="btn" type="button" onclick="document.querySelector('[data-tab=visitors]').click()">Full Details →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Platform</th><th>Subscribers / Members</th><th>Creators / Status</th></tr>
+              </thead>
+              <tbody id="overviewSubscribers">
+                <tr><td colspan="3" class="meta">Loading subscribers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Live Visitors &amp; Kya Find Kiya</h2>
+            <button class="btn" type="button" onclick="document.querySelector('[data-tab=visitors]').click()">Full Details →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Visitor Name</th><th>Website</th><th>Kya Find Kiya</th><th>Time</th></tr>
+              </thead>
+              <tbody id="overviewVisitors">
+                <tr><td colspan="4" class="meta">Loading visitors...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: VISITORS, SUBSCRIBERS & CREATORS -->
@@ -648,6 +684,33 @@ create policy "anon_read_visits" on public.site_visits for select to anon using 
         tbody.innerHTML = rows.length
           ? rows.map((r) => `<tr><td><strong>${r.visitor}</strong></td><td><span class="pill info">${r.site}</span></td><td class="meta">${r.found}</td><td class="meta">${r.ts ? new Date(r.ts).toLocaleString() : "—"}</td></tr>`).join("")
           : `<tr><td colspan="4" class="meta">No recent visitor entries yet.</td></tr>`;
+
+        const overviewVisitorsEl = document.getElementById("overviewVisitors");
+        if (overviewVisitorsEl) {
+          overviewVisitorsEl.innerHTML = rows.length
+            ? rows.slice(0, 6).map((r) => `<tr><td><strong>${r.visitor}</strong></td><td><span class="pill info">${r.site}</span></td><td class="meta">${r.found}</td><td class="meta">${r.ts ? new Date(r.ts).toLocaleTimeString() : "—"}</td></tr>`).join("")
+            : `<tr><td colspan="4" class="meta">No recent visitor entries yet.</td></tr>`;
+        }
+
+        if (document.getElementById("kpiNextube").textContent === "—") {
+          document.getElementById("kpiNextube").textContent = String(cleanCreators.length);
+          document.getElementById("kpiNextubeSub").textContent = `LinkPitch Creators: ${cleanCreators.length} · NEXTUBE: Live`;
+        }
+        if (document.getElementById("kpiKashvo").textContent === "—") {
+          document.getElementById("kpiKashvo").textContent = String(rows.length);
+          document.getElementById("kpiKashvoSub").textContent = "Live Visitors & Activity Rows";
+        }
+        const overviewSubEl = document.getElementById("overviewSubscribers");
+        if (overviewSubEl) {
+          const proCount = cleanCreators.filter((c) => c.plan && c.plan !== "free").length;
+          overviewSubEl.innerHTML = `
+            <tr><td><strong>LinkPitch</strong></td><td>${proCount} Pro / ${cleanCreators.length} Total</td><td class="meta">${cleanCreators.length} Creators · ${cleanReviews.length} Reviews</td></tr>
+            <tr><td><strong>NEXTUBE</strong></td><td>${document.getElementById("subNextubeCount").textContent === "—" ? "Live (200)" : document.getElementById("subNextubeCount").textContent}</td><td class="meta">Video Creators &amp; Channels</td></tr>
+            <tr><td><strong>Bandhan Matrimony</strong></td><td>18+ Profiles</td><td class="meta">Gold ₹1,499 / Platinum ₹3,999</td></tr>
+            <tr><td><strong>LOVE CONNECT</strong></td><td>Google Auth</td><td class="meta">18+ Dating Members</td></tr>
+            <tr><td><strong>KASHVO FINANCE</strong></td><td>Firebase Auth</td><td class="meta">Verified Partners (/admin)</td></tr>
+          `;
+        }
 
         window.__lastSnapshot = {
           checkedAt: new Date().toISOString(),

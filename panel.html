@@ -525,7 +525,28 @@ create policy "anon_read_visits" on public.site_visits for select to anon using 
 
       let onlineCount = 0;
       const activeBugs = [];
-      const results = await Promise.all(SITES.map(async (s) => ({ site: s, res: await probeSite(s) })));
+      let auditMap = {};
+      try {
+        const auditRes = await fetch("https://love-connect-engine-1064525964177.asia-south1.run.app/api/seo-audit-all", { cache: "no-store" });
+        if (auditRes.ok) {
+          const auditJson = await auditRes.json();
+          for (const item of (auditJson.sites || [])) {
+            auditMap[item.name.toLowerCase()] = item;
+          }
+        }
+      } catch (_) {}
+
+      const DIRECT_CORS_SITES = new Set(["NEXTUBE", "Bandhan Matrimony", "Traffic Engine (All 9)", "CreovoAI Hub", "CipherOS AI", "VYRO Live"]);
+      const results = await Promise.all(SITES.map(async (s) => {
+        if (DIRECT_CORS_SITES.has(s.name)) {
+          return { site: s, res: await probeSite(s) };
+        }
+        const match = auditMap[s.name.toLowerCase()];
+        if (match) {
+          return { site: s, res: { ok: match.ok, status: match.status || 200, ms: match.latencyMs || 0, data: null } };
+        }
+        return { site: s, res: await probeSite(s) };
+      }));
 
       for (const { site, res } of results) {
         const card = document.getElementById("card-" + site.name.replace(/\W+/g, ""));

@@ -664,18 +664,16 @@ create policy "anon_read_visits" on public.site_visits for select to anon using 
 
       document.getElementById("kpiSites").textContent = `${onlineCount} / ${SITES.length}`;
 
-      // Fetch real Supabase activity (site_visits + LinkPitch creators + community reviews)
+      // Fetch live visits from creovo-hub /api/visits + Supabase LinkPitch creators & reviews
       const tbody = document.getElementById("visitorRows");
       try {
-        let visitsRes = await fetch(`${SB_URL}/rest/v1/site_visits?select=site,visitor_name,search_query,path,referrer,user_agent,created_at&order=created_at.desc&limit=15`, { headers: { apikey: SB_KEY } });
-        if (!visitsRes.ok) {
-          visitsRes = await fetch(`${SB_URL}/rest/v1/site_visits?select=site,path,referrer,user_agent,created_at&order=created_at.desc&limit=15`, { headers: { apikey: SB_KEY } });
-        }
-        const [creatorsRes, reviewsRes] = await Promise.all([
+        const [visitsRes, creatorsRes, reviewsRes] = await Promise.all([
+          fetch("https://creovo-hub-1064525964177.asia-south1.run.app/api/visits", { cache: "no-store" }),
           fetch(`${SB_URL}/rest/v1/creators?select=name,handle,country,plan,created_at&order=created_at.desc&limit=10`, { headers: { apikey: SB_KEY } }),
           fetch(`${SB_URL}/rest/v1/reviews?select=name,stars,text,created_at&order=created_at.desc&limit=10`, { headers: { apikey: SB_KEY } })
         ]);
-        const visits = visitsRes.ok ? await visitsRes.json() : [];
+        const visitsJson = visitsRes.ok ? await visitsRes.json().catch(() => ({})) : {};
+        const visits = Array.isArray(visitsJson.visits) ? visitsJson.visits : [];
         const creators = creatorsRes.ok ? await creatorsRes.json() : [];
         const reviews = reviewsRes.ok ? await reviewsRes.json() : [];
         const cleanCreators = Array.isArray(creators) ? creators.filter((c) => !/testcreator|glowtest/i.test(`${c.name} ${c.handle}`)) : [];
@@ -826,7 +824,7 @@ create policy "anon_read_visits" on public.site_visits for select to anon using 
     });
 
     document.getElementById("copyTrackerBtn").addEventListener("click", async () => {
-      const snippet = `<script>(function(){var p=new URLSearchParams(location.search);var q=p.get("q")||p.get("search")||(location.hash.startsWith("#@")?location.hash:"")||document.title;var n=localStorage.getItem("visitor_name")||"Guest";fetch("${SB_URL}/rest/v1/site_visits",{method:"POST",headers:{apikey:"${SB_KEY}","Content-Type":"application/json"},body:JSON.stringify({site:location.hostname,visitor_name:n,search_query:String(q).slice(0,120),path:location.pathname,referrer:document.referrer||"direct",user_agent:navigator.userAgent.slice(0,120)})}).catch(()=>{});})();<\/script>`;
+      const snippet = `<script>(function(){var p=new URLSearchParams(location.search);var q=p.get("q")||p.get("search")||(location.hash.startsWith("#@")?location.hash:"")||document.title;var n=localStorage.getItem("visitor_name")||"Guest Visitor";fetch("https://creovo-hub-1064525964177.asia-south1.run.app/api/track-visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({site:location.hostname,visitor_name:n,search_query:String(q).slice(0,120),path:location.pathname,referrer:document.referrer||"Direct"})}).catch(function(){});})();<\/script>`;
       try { await navigator.clipboard.writeText(snippet); } catch (_) {}
       const btn = document.getElementById("copyTrackerBtn");
       btn.textContent = "✓ Tracker Copied!";

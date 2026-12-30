@@ -536,7 +536,8 @@ create policy "anon_read_visits" on public.site_visits for select to anon using 
         }
       } catch (_) {}
 
-      const DIRECT_CORS_SITES = new Set(["NEXTUBE", "Bandhan Matrimony", "Traffic Engine (All 9)", "CreovoAI Hub", "CipherOS AI", "VYRO Live"]);
+      const DIRECT_CORS_SITES = new Set(["Bandhan Matrimony", "Traffic Engine (All 9)", "CreovoAI Hub", "CipherOS AI", "VYRO Live"]);
+      if (location.hostname === "creovoai-puneet.github.io") DIRECT_CORS_SITES.add("NEXTUBE");
       const results = await Promise.all(SITES.map(async (s) => {
         if (DIRECT_CORS_SITES.has(s.name)) {
           return { site: s, res: await probeSite(s) };

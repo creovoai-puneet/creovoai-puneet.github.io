@@ -52,6 +52,72 @@
       <div class="photo-card"><img src="./assets/love-connect/gallery-5.webp" alt="LOVE CONNECT Photo 5" loading="lazy" /><div class="photo-cap"><span>LOVE CONNECT #5</span><a href="https://love-connect.cloud.run/" target="_blank" rel="noopener" style="color:#f472b6;font-weight:700">Open App →</a></div></div>
       <div class="photo-card"><img src="./assets/love-connect/gallery-6.webp" alt="LOVE CONNECT Photo 6" loading="lazy" /><div class="photo-cap"><span>LOVE CONNECT #6</span><a href="https://love-connect.cloud.run/" target="_blank" rel="noopener" style="color:#f472b6;font-weight:700">Open App →</a></div></div>
     </div>
+
+    <section style="margin-top:36px;padding:24px;border-radius:18px;background:#15121f;border:1px solid rgba(255,255,255,0.1)">
+      <h2 style="margin:0 0 6px;font-size:1.35rem">LOVE CONNECT — Live Membership &amp; Credits Checkout</h2>
+      <p class="muted" style="margin:0 0 18px">Pay live via <strong>GPay / UPI (<code>takkar.puneet123-2@okicici</code>)</strong> or <strong>Razorpay.me (Cards / UPI / Global)</strong>.</p>
+      <div class="grid" style="margin-top:0">
+        <div class="photo-card" style="padding:16px">
+          <div style="font-weight:700;color:#f472b6">Daily Starter</div>
+          <div style="font-size:1.5rem;font-weight:800;margin:6px 0">₹19</div>
+          <button class="btn btn-primary" type="button" data-lc-plan="Daily Starter" data-lc-amt="19">Pay ₹19 Live</button>
+        </div>
+        <div class="photo-card" style="padding:16px">
+          <div style="font-weight:700;color:#f472b6">Weekly Plan</div>
+          <div style="font-size:1.5rem;font-weight:800;margin:6px 0">₹49</div>
+          <button class="btn btn-primary" type="button" data-lc-plan="Weekly Plan" data-lc-amt="49">Pay ₹49 Live</button>
+        </div>
+        <div class="photo-card" style="padding:16px">
+          <div style="font-weight:700;color:#f472b6">Monthly Premium</div>
+          <div style="font-size:1.5rem;font-weight:800;margin:6px 0">₹149</div>
+          <button class="btn btn-primary" type="button" data-lc-plan="Monthly Premium" data-lc-amt="149">Pay ₹149 Live</button>
+        </div>
+        <div class="photo-card" style="padding:16px">
+          <div style="font-weight:700;color:#f472b6">Quarterly Premium</div>
+          <div style="font-size:1.5rem;font-weight:800;margin:6px 0">₹349</div>
+          <button class="btn btn-primary" type="button" data-lc-plan="Quarterly Premium" data-lc-amt="349">Pay ₹349 Live</button>
+        </div>
+      </div>
+    </section>
   </div>
+
+  <div id="lc-pay-modal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,0.72);display:grid;place-items:center;padding:16px;z-index:50">
+    <div style="background:#15121f;border:1px solid rgba(255,255,255,0.15);border-radius:16px;max-width:420px;width:100%;padding:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong id="lc-pm-title" style="font-size:1.1rem">LOVE CONNECT Payment</strong>
+        <button id="lc-pm-close" class="btn" type="button">✕</button>
+      </div>
+      <div style="text-align:center;margin:14px 0;padding:12px;background:#fff;border-radius:12px;color:#111">
+        <img id="lc-pm-qr" alt="GPay / UPI QR" width="160" height="160" style="border-radius:8px" />
+        <div style="margin-top:8px;font-weight:700;font-size:0.85rem">UPI: <code>takkar.puneet123-2@okicici</code></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a id="lc-pm-upi" class="btn btn-primary" href="#">Pay via GPay / UPI App</a>
+        <a class="btn" href="https://razorpay.me/@puneet6573" target="_blank" rel="noopener">Pay via Razorpay.me ↗</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const modal = document.getElementById('lc-pay-modal');
+      modal.style.display = 'none';
+      document.getElementById('lc-pm-close').addEventListener('click', () => {
+        modal.hidden = true;
+        modal.style.display = 'none';
+      });
+      document.querySelectorAll('[data-lc-plan]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const plan = btn.dataset.lcPlan;
+          const amt = btn.dataset.lcAmt;
+          const upi = `upi://pay?pa=takkar.puneet123-2%40okicici&pn=LOVE%20CONNECT&am=${amt}&cu=INR&tn=${encodeURIComponent('LOVE CONNECT ' + plan)}`;
+          document.getElementById('lc-pm-title').textContent = `LOVE CONNECT — ${plan} (₹${amt})`;
+          document.getElementById('lc-pm-upi').href = upi;
+          document.getElementById('lc-pm-qr').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upi)}`;
+          modal.hidden = false;
+          modal.style.display = 'grid';
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -54,7 +54,7 @@ jobs:
           }
 
           check_url "Master Hub" "https://creovoai-puneet.github.io/" 5000 2
-          check_url "DarkPlus AI" "https://creovoai-puneet.github.io/darkplus-ai/" 5000 2
+          check_url "NEXTUBE" "https://creovoai-puneet.github.io/nextube/" 500 2
           check_url "CipherOS Mirror" "https://creovoai-puneet.github.io/cipheros-ai/" 5000 2
           check_url "LinkPitch" "https://creovoai-puneet.github.io/linkpitch/" 10000 2
           check_url "VYRO Portal" "https://creovoai-puneet.github.io/vyro-live/" 4000 2
